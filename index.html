@@ -195,6 +195,11 @@
   .child-card .name { margin-top: 2px; }
   .child-card .chevron { color: var(--ink-mute); font-size: 20px; line-height: 1; }
   .row-card .meta { color: var(--ink-mute); font-size: 12px; }
+  .row-card .location-line { display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 7px; padding: 5px 8px; border-radius: 8px;
+    background: var(--cat-room); color: #2f6f5e; font-size: 12px; font-weight: 600; }
+  .row-card .location-label { text-transform: uppercase; letter-spacing: 0.04em;
+    font-size: 10px; color: #4b8d78; }
   .row-card.is-expired .name { text-decoration: line-through; color: var(--ink-mute); }
   .row-card .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px;
     background: var(--green-bg); color: var(--green); font-weight: 600; }
@@ -273,6 +278,13 @@
   .dot.green { background: var(--green); }
   .dot.orange { background: var(--orange); }
   .dot.red { background: var(--red); }
+  .confidence-help { background: #f8f9fb; border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; }
+  .confidence-help-title { font-size: 12px; font-weight: 700; color: var(--ink-soft);
+    margin-bottom: 8px; }
+  .confidence-help-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .confidence-help-list li { display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--ink-soft); }
 
   /* Loader */
   .loader { display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -479,7 +491,7 @@
 
       <div class="section-label">Taak 2 — Een installatie op vervallen zetten</div>
       <div class="card stack">
-        <p style="margin:0">In de <strong>Stookruimte kelder</strong> staat een installatie die niet meer in gebruik is. Het pand heeft meerdere ruimtes — ga naar de juiste ruimte, zoek de installatie op en zet deze op <strong>vervallen</strong>.</p>
+        <p style="margin:0">In de <strong>Stookruimte kelder</strong> staat een installatie die niet meer in gebruik is. Het pand heeft meerdere ruimtes. Ga naar de juiste ruimte, zoek de installatie op en zet deze op <strong>vervallen</strong>.</p>
         <p class="note" style="margin:0">Daarna laat het prototype zien dat je klaar bent.</p>
       </div>
 
@@ -1130,12 +1142,16 @@ function renderInstallations() {
       ? `<span class="pill">${escapeHtml(i.source)}</span>`
       : `<span class="pill is-mute">${escapeHtml(i.source)}</span>`;
     const naam = i.merk || i.type || "(zonder naam)";
+    const locationHtml = i.location
+      ? `<div class="location-line"><span class="location-label">Locatie</span><span>${escapeHtml(i.location)}</span></div>`
+      : "";
     li.innerHTML = `
       <div style="flex:1; min-width:0;">
         <span class="cat-tag install">Installatie</span>
         <div class="name" style="margin-top:4px"><strong>${escapeHtml(naam)}</strong></div>
         <div class="meta">${escapeHtml(i.type || "")}${i.bouwjaar ? ", " + escapeHtml(i.bouwjaar) : ""}${i.serienummer ? ", S/N " + escapeHtml(i.serienummer) : ""}</div>
-        <div class="meta">${escapeHtml(i.nlsfb || "")}, ${escapeHtml(i.location || "")}</div>
+        <div class="meta">${escapeHtml(i.nlsfb || "")}</div>
+        ${locationHtml}
         <div style="margin-top:6px">${pill}${i.expired ? ' <span class="pill is-mute">Vervallen</span>' : ""}</div>
       </div>
       <button class="btn btn--ghost" data-kebab="${i.id}" aria-label="Acties">⋮</button>
@@ -1539,6 +1555,14 @@ function renderSuggestion() {
       <div>
         ${alert}
         <div class="section-label" style="margin-top:0">Voorgestelde velden</div>
+        <div class="confidence-help" aria-label="Uitleg van AI-indicatoren">
+          <div class="confidence-help-title">Betekenis van de kleuren</div>
+          <ul class="confidence-help-list">
+            <li><span class="dot green"></span><span>Groen: waarschijnlijk goed herkend.</span></li>
+            <li><span class="dot orange"></span><span>Oranje: controleer dit veld extra goed.</span></li>
+            <li><span class="dot red"></span><span>Rood: niet gevonden. Vul de waarde in of gebruik - als het ontbreekt.</span></li>
+          </ul>
+        </div>
         ${fieldsHtml}
         ${extras}
         <div class="btn-row" style="margin-top:16px">
